@@ -1,0 +1,249 @@
+/* Only the Latin subset, to keep the offline download small. */
+@font-face {
+  font-family: 'Grenze Gotisch Variable';
+  font-weight: 100 900;
+  src: url('@fontsource-variable/grenze-gotisch/files/grenze-gotisch-latin-wght-normal.woff2')
+    format('woff2');
+}
+
+:root {
+  --table: #e3d9ee;
+  --panel: #f7f3fb;
+  --slot: #e9e0f2;
+  --chosen: #d5c5e6;
+  --ink: #26132f;
+  --soft: #65526f;
+  --action: #3a1b4a;
+  --on-action: #ffffff;
+  --focus: #b0215f;
+  color-scheme: light;
+}
+:root[data-mode='dark'] {
+  --table: #1e1226;
+  --panel: #2c1c37;
+  --slot: #3a2847;
+  --chosen: #563c69;
+  --ink: #f5eefa;
+  --soft: #bba8c8;
+  --action: #f0e2fa;
+  --on-action: #26132f;
+  --focus: #ff8fbe;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  background: var(--table);
+  color: var(--ink);
+  font: 500 16px/1.4 'Google Sans', Roboto, system-ui, sans-serif;
+  overscroll-behavior: none;
+  user-select: none;
+}
+button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+:is(button, input + span):focus-visible,
+input:focus-visible + span {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+main {
+  height: 100dvh;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  overflow: hidden;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 12px 6px 20px;
+}
+h1 {
+  font: 600 28px/1 'Grenze Gotisch Variable', serif;
+}
+.themes {
+  border: 0;
+  padding: 0;
+  display: flex;
+}
+.themes legend,
+.themes input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.themes span {
+  display: grid;
+  place-items: center;
+  min-width: 60px;
+  height: 44px;
+  border-radius: 22px;
+  color: var(--soft);
+  cursor: pointer;
+}
+.themes input:checked + span {
+  background: var(--chosen);
+  color: var(--ink);
+}
+
+.table {
+  display: flex;
+  flex-wrap: wrap;
+  place-content: center;
+  place-items: center;
+  margin: 0 8px;
+}
+.table p {
+  color: var(--soft);
+}
+.die {
+  display: block;
+}
+.waiting {
+  opacity: 0.45;
+}
+
+.controls {
+  position: relative;
+  background: var(--panel);
+  padding: 8px 12px calc(12px + env(safe-area-inset-bottom));
+}
+.result {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 76px;
+  padding-left: 8px;
+}
+.total {
+  font: 600 68px/1 'Grenze Gotisch Variable', serif;
+  /* The digits hang below the baseline, so lift them to look centered. */
+  translate: 0 -5px;
+}
+.result ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 14px;
+  color: var(--soft);
+  font-size: 14px;
+}
+.result li {
+  white-space: nowrap;
+}
+.result b {
+  color: var(--ink);
+  font-weight: 700;
+}
+.clear {
+  margin-left: auto;
+  height: 48px;
+  padding: 0 12px;
+  color: var(--soft);
+}
+
+.tray {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.slot {
+  display: flex;
+  height: 64px;
+  border-radius: 14px;
+  background: var(--slot);
+}
+.chosen {
+  background: var(--chosen);
+}
+.add {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  display: grid;
+  place-content: center;
+  place-items: center;
+  border-radius: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.add canvas {
+  width: 34px;
+  height: 34px;
+}
+.remove {
+  flex: none;
+  width: 38px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+}
+.slot button:active {
+  background: rgb(127 90 150 / 0.25);
+}
+
+.roll {
+  width: 100%;
+  height: 68px;
+  margin-top: 10px;
+  border-radius: 34px;
+  background: var(--action);
+  color: var(--on-action);
+  font: 600 34px/1 'Grenze Gotisch Variable', serif;
+}
+.roll:active {
+  transform: scale(0.98);
+}
+
+/* Phone on its side, tablet or desktop: dice on the left, controls on the right. */
+@media (min-aspect-ratio: 1/1) {
+  main {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(340px, 400px);
+  }
+  .table {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+  header {
+    grid-area: 1 / 2;
+    background: var(--panel);
+  }
+  .controls {
+    grid-area: 2 / 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow-y: auto;
+  }
+  .result {
+    flex: 0 0 60px;
+  }
+  .tray {
+    flex: none;
+  }
+  .slot {
+    height: 58px;
+  }
+  .roll {
+    flex: 0 0 56px;
+  }
+}
