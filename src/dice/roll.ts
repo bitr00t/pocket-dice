@@ -4,7 +4,7 @@ import type { Vec3 } from './math';
 export type Pool = Record<KindId, number>;
 
 export const MAX_DICE = 30;
-export const EMPTY_POOL: Pool = { d4: 0, d6: 0, d8: 0, d10: 0, 'd10-0': 0, d20: 0 };
+export const EMPTY_POOL: Pool = { d4: 0, d6: 0, d8: 0, d10: 0, 'd10-0': 0, d12: 0, d20: 0 };
 
 /** How a die tumbles in. Purely visual: the value is decided before it moves. */
 export interface Throw {
