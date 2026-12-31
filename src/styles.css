@@ -99,12 +99,33 @@ header {
 .title {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  gap: 4px;
   padding: 8px 12px 0 20px;
 }
 h1 {
   font: 600 28px/1 var(--display);
+}
+.open-notes {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 44px;
+  margin-left: auto;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 22px;
+}
+/* A dot shows that this game has notes. */
+.used::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  width: 10px;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--focus);
 }
 .themes {
   display: flex;
@@ -539,6 +560,69 @@ dialog .field {
 .buttons .primary {
   background: var(--action);
   color: var(--on-action);
+}
+
+/* Sits at the top, so that the keyboard does not cover it. */
+.notes {
+  width: min(560px, calc(100% - 24px));
+  margin: calc(12px + env(safe-area-inset-top)) auto auto;
+  padding: 0;
+}
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: min(48dvh, 480px);
+  min-height: 220px;
+  padding: 16px;
+}
+.notes-head,
+.notes-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.notes-head button {
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 22px;
+  background: var(--action);
+  color: var(--on-action);
+}
+.notes textarea {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 14px;
+  resize: none;
+  background: var(--slot);
+  color: inherit;
+  font: inherit;
+  line-height: 1.5;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.notes textarea::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+.notes textarea:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+}
+.notes-foot {
+  margin: -4px 0 -8px;
+  padding-left: 4px;
+  color: var(--soft);
+  font-size: 14px;
+}
+.notes-foot button {
+  height: 44px;
+  padding: 0 12px;
+  font-size: 16px;
 }
 
 /* Phone on its side, tablet or desktop: dice on the left, controls on the right. */

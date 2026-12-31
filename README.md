@@ -13,10 +13,12 @@ connection.
 | **Cthulhu** | Percentile roll with bonus and penalty dice and success level (7th edition) |
 | **Magic** | Life counter for 2 to 6 players, coin flips with Krark's Thumb and "until I lose" |
 
+The pencil at the top opens a notepad. Each tab has its own.
+
 d10-0 shows 00 to 90. Roll it with a d10 and the total is 1 to 100.
 
-The app has a light and a dark theme and remembers all settings, life totals and
-scores on the device. Counters keep the screen on. The roll animation is skipped
+The app has a light and a dark theme and remembers all settings, notes, life
+totals and scores on the device. Counters keep the screen on. The roll animation is skipped
 if Android's animations are off.
 
 ## Install on Android

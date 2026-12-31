@@ -20,4 +20,6 @@ export const integer =
       ? (data as number)
       : null;
 
+export const text = (data: unknown): string | null => (typeof data === 'string' ? data : null);
+
 export const bool = (data: unknown): boolean | null => (typeof data === 'boolean' ? data : null);

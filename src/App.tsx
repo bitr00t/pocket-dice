@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Notes } from './components/Notes';
 import { newCounter } from './rules/counter';
 import { CounterScreen } from './screens/CounterScreen';
 import { CoinScreen, DiceScreen } from './screens/general';
@@ -81,6 +82,7 @@ export function App() {
       <header>
         <div className="title">
           <h1>Pocket Dice</h1>
+          <Notes key={game.id} gameId={game.id} gameName={game.name} />
           <ThemeSwitch />
         </div>
         <nav aria-label="Games">
