@@ -1,14 +1,18 @@
 import { useEffect, useRef } from 'react';
 import { KIND_IDS, KINDS, type KindId } from '../dice/kinds';
 import { drawDie } from '../dice/render';
-import { MAX_DICE, notation, poolSize, type Pool } from '../dice/roll';
+import { signed } from '../rules/outcome';
+import { MAX_DICE, notation, poolSize, type Pool } from '../rules/pool';
+import { Minus } from './icons';
 
 interface Props {
   pool: Pool;
   onChange: (id: KindId, delta: 1 | -1) => void;
+  bonus: number;
+  onBonus: (bonus: number) => void;
 }
 
-export function Tray({ pool, onChange }: Props) {
+export function Tray({ pool, onChange, bonus, onBonus }: Props) {
   const full = poolSize(pool) >= MAX_DICE;
   return (
     <div className="tray" role="group" aria-label="Choose dice">
@@ -21,9 +25,7 @@ export function Tray({ pool, onChange }: Props) {
               aria-label={`Remove one ${id}`}
               onClick={() => onChange(id, -1)}
             >
-              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-                <path d="M2 8h12" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-              </svg>
+              <Minus />
             </button>
           )}
           <button
@@ -38,6 +40,25 @@ export function Tray({ pool, onChange }: Props) {
           </button>
         </div>
       ))}
+      <div className={bonus === 0 ? 'slot' : 'slot chosen'}>
+        <button
+          type="button"
+          className="remove"
+          aria-label="Lower the bonus"
+          onClick={() => onBonus(bonus - 1)}
+        >
+          <Minus />
+        </button>
+        <button
+          type="button"
+          className="add"
+          aria-label={`Raise the bonus, now ${signed(bonus)}`}
+          onClick={() => onBonus(bonus + 1)}
+        >
+          <b className="bonus">{bonus === 0 ? '+0' : signed(bonus)}</b>
+          <span>Bonus</span>
+        </button>
+      </div>
     </div>
   );
 }
