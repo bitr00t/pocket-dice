@@ -163,8 +163,15 @@ h1 {
 
 .tray {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 8px;
+}
+/* Four dice in the first row, three wider ones in the second. */
+.slot {
+  grid-column: span 3;
+}
+.slot:nth-child(n + 5) {
+  grid-column: span 4;
 }
 .slot {
   display: flex;
@@ -183,6 +190,7 @@ h1 {
   place-content: center;
   place-items: center;
   border-radius: 14px;
+  font-size: 15px;
   line-height: 20px;
   white-space: nowrap;
 }
@@ -192,7 +200,7 @@ h1 {
 }
 .remove {
   flex: none;
-  width: 38px;
+  width: 34px;
   padding: 0;
   display: grid;
   place-items: center;

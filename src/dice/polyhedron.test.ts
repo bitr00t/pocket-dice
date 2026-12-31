@@ -24,7 +24,7 @@ describe.each(KIND_IDS)('%s', (id) => {
   });
 });
 
-it.each(['d6', 'd8', 'd10', 'd20'] as const)('numbers opposite faces of a %s like a real die', (id) => {
+it.each(['d6', 'd8', 'd10', 'd12', 'd20'] as const)('numbers opposite faces of a %s like a real die', (id) => {
   const { faces, values } = KINDS[id];
   for (const [i, face] of faces.entries()) {
     const opposite = faces.findIndex((f) => dot(f.normal, face.normal) < -0.999);

@@ -1,7 +1,7 @@
 import type { Vec3 } from './math';
 import { buildFaces, pairOpposites, type Face, type NumberUp } from './polyhedron';
 
-export const KIND_IDS = ['d4', 'd6', 'd8', 'd10', 'd10-0', 'd20'] as const;
+export const KIND_IDS = ['d4', 'd6', 'd8', 'd10', 'd10-0', 'd12', 'd20'] as const;
 export type KindId = (typeof KIND_IDS)[number];
 
 export interface DieKind {
@@ -43,6 +43,16 @@ const icosahedron: Vec3[] = signs.flatMap((a) =>
     [b * phi, 0, a],
   ]),
 );
+const dodecahedron: Vec3[] = [
+  ...cube,
+  ...signs.flatMap((a) =>
+    signs.flatMap((b): Vec3[] => [
+      [0, a / phi, b * phi],
+      [a / phi, b * phi, 0],
+      [b * phi, 0, a / phi],
+    ]),
+  ),
+];
 // Pentagonal trapezohedron: two poles and a zigzag belt. This belt height is
 // the one that makes each kite-shaped face flat.
 const belt = Math.tan(Math.PI / 10) ** 2;
@@ -122,6 +132,18 @@ export const KINDS: Record<KindId, DieKind> = {
     textSize: 0.62,
     size: 1.04,
     tilt: 0.12,
+  },
+  d12: {
+    id: 'd12',
+    range: '1 to 12',
+    faces: shape(dodecahedron),
+    values: oneTo(12),
+    label: String,
+    color: '#dd5a26',
+    ink: '#ffffff',
+    textSize: 0.66,
+    size: 1,
+    tilt: 0.14,
   },
   d20: {
     id: 'd20',

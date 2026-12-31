@@ -3,7 +3,7 @@
 A small dice app for tabletop role-playing games and Magic. It installs on
 Android from the browser, runs full screen and works without a connection.
 
-- **Dice:** d4, d6, d8, d10, d10-0 and d20, up to 30 at once in any mix
+- **Dice:** d4, d6, d8, d10, d10-0, d12 and d20, up to 30 at once in any mix
 - **Result:** total, plus a subtotal for each kind of die
 - **Percentile rolls:** d10-0 shows 00 to 90. Roll it with a d10 and the total is 1 to 100
 - **Look:** light and dark theme, 3D roll animation (skipped if Android's animations are off)
