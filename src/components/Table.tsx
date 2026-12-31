@@ -4,7 +4,12 @@ import { Die } from './Die';
 
 const MAX_DIE = 260;
 
-export function Table({ dice }: { dice: readonly TableDie[] }) {
+interface Props {
+  dice: readonly TableDie[];
+  dimmed: ReadonlySet<number> | undefined;
+}
+
+export function Table({ dice, dimmed }: Props) {
   const table = useRef<HTMLDivElement>(null);
   const [space, setSpace] = useState({ width: 0, height: 0 });
 
@@ -19,9 +24,12 @@ export function Table({ dice }: { dice: readonly TableDie[] }) {
 
   const size = cellSize(dice.length, space.width, space.height, MAX_DIE);
   return (
-    <div className="table" ref={table}>
+    <div className="stage table" ref={table}>
       {dice.length === 0 && <p>Add dice below, then roll.</p>}
-      {size > 0 && dice.map((die) => <Die key={die.key} die={die} size={size} />)}
+      {size > 0 &&
+        dice.map((die, i) => (
+          <Die key={die.key} die={die} size={size} dimmed={dimmed?.has(i) ?? false} />
+        ))}
     </div>
   );
 }

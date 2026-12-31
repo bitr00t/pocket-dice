@@ -1,21 +1,72 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Table } from './components/Table';
-import { Tray } from './components/Tray';
-import type { KindId } from './dice/kinds';
-import {
-  changePool,
-  EMPTY_POOL,
-  layOut,
-  MAX_THROW_MS,
-  parsePool,
-  poolSize,
-  rollPool,
-  summarize,
-  type Pool,
-  type TableDie,
-} from './dice/roll';
-import { load, save } from './storage';
+import type { ReactNode } from 'react';
+import { newCounter } from './rules/counter';
+import { CounterScreen } from './screens/CounterScreen';
+import { CoinScreen, DiceScreen } from './screens/general';
+import { MagicCoinScreen } from './screens/magic';
+import { CthulhuScreen, DndScreen, DsaScreen, ShadowrunScreen } from './screens/roleplaying';
+import { oneOf, useStored } from './useStored';
 import { useTheme, type Theme } from './useTheme';
+
+interface View {
+  name: string;
+  screen: ReactNode;
+}
+interface Game {
+  id: string;
+  name: string;
+  /** Games with several views get a second row of tabs. */
+  views: View[];
+}
+
+const only = (screen: ReactNode): View[] => [{ name: '', screen }];
+
+const GAMES: Game[] = [
+  {
+    id: 'general',
+    name: 'General',
+    views: [
+      { name: 'Dice', screen: <DiceScreen /> },
+      { name: 'Coins', screen: <CoinScreen /> },
+      {
+        name: 'Score',
+        screen: (
+          <CounterScreen
+            key="score"
+            storageKey="score"
+            unit="points"
+            initial={newCounter(4, 0)}
+            starts={[0]}
+            faceToFace={false}
+          />
+        ),
+      },
+    ],
+  },
+  { id: 'dnd', name: 'D&D', views: only(<DndScreen />) },
+  { id: 'shadowrun', name: 'Shadowrun', views: only(<ShadowrunScreen />) },
+  { id: 'dsa', name: 'DSA', views: only(<DsaScreen />) },
+  { id: 'cthulhu', name: 'Cthulhu', views: only(<CthulhuScreen />) },
+  {
+    id: 'magic',
+    name: 'Magic',
+    views: [
+      {
+        name: 'Life',
+        screen: (
+          <CounterScreen
+            key="life"
+            storageKey="life"
+            unit="life"
+            initial={newCounter(2, 20)}
+            starts={[20, 30, 40]}
+            faceToFace
+          />
+        ),
+      },
+      { name: 'Coins', screen: <MagicCoinScreen /> },
+    ],
+  },
+];
 
 const THEMES: { id: Theme; name: string }[] = [
   { id: 'light', name: 'Light' },
@@ -23,88 +74,71 @@ const THEMES: { id: Theme; name: string }[] = [
 ];
 
 export function App() {
-  const [theme, setTheme] = useTheme();
-  const [pool, setPool] = useState<Pool>(() => parsePool(load('pool')) ?? { ...EMPTY_POOL, d20: 1 });
-  const [dice, setDice] = useState<TableDie[]>(() => layOut(pool));
-  const [rolling, setRolling] = useState(false);
-
-  // Results stay hidden until the last die has stopped.
-  useEffect(() => {
-    if (!rolling) return;
-    const longest = Math.max(...dice.map((die) => die.throw?.duration ?? 0));
-    const timer = setTimeout(() => setRolling(false), Math.min(longest, MAX_THROW_MS));
-    return () => clearTimeout(timer);
-  }, [dice, rolling]);
-
-  const result = useMemo(() => (rolling ? null : summarize(dice)), [dice, rolling]);
-
-  const updatePool = (next: Pool) => {
-    if (next === pool) return;
-    setPool(next);
-    save('pool', next);
-    setDice(layOut(next));
-    setRolling(false);
-  };
-  const change = (id: KindId, delta: 1 | -1) => updatePool(changePool(pool, id, delta));
-
-  const roll = () => {
-    const animate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    setDice(rollPool(pool, performance.now(), animate));
-    setRolling(animate);
-  };
-
-  const empty = poolSize(pool) === 0;
+  const [gameId, setGameId] = useStored('game', 'general', oneOf(GAMES.map(({ id }) => id)));
+  const game = GAMES.find(({ id }) => id === gameId)!;
   return (
     <main>
       <header>
-        <h1>Pocket Dice</h1>
-        <fieldset className="themes">
-          <legend>Theme</legend>
-          {THEMES.map(({ id, name }) => (
-            <label key={id}>
-              <input
-                type="radio"
-                name="theme"
-                value={id}
-                checked={theme === id}
-                onChange={() => setTheme(id)}
-              />
-              <span>{name}</span>
-            </label>
-          ))}
-        </fieldset>
-      </header>
-
-      <Table dice={dice} />
-
-      <section className="controls">
-        <div className="result">
-          <output className="total" aria-label="Total">
-            {result?.total ?? ''}
-          </output>
-          {result && result.subtotals.length > 1 && (
-            <ul>
-              {result.subtotals.map(({ notation, text }) => (
-                <li key={notation}>
-                  {notation} <b>{text}</b>
-                </li>
-              ))}
-            </ul>
-          )}
-          <button
-            type="button"
-            className="clear"
-            disabled={empty}
-            onClick={() => updatePool(EMPTY_POOL)}
-          >
-            Clear
-          </button>
+        <div className="title">
+          <h1>Pocket Dice</h1>
+          <ThemeSwitch />
         </div>
-        <Tray pool={pool} onChange={change} />
-        <button type="button" className="roll" disabled={empty} onClick={roll}>
-          Roll
-        </button>
-      </section>
+        <nav aria-label="Games">
+          {GAMES.map(({ id, name }) => (
+            <button
+              key={id}
+              type="button"
+              aria-current={id === gameId ? 'page' : undefined}
+              onClick={(event) => {
+                setGameId(id);
+                event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center' });
+              }}
+            >
+              {name}
+            </button>
+          ))}
+        </nav>
+      </header>
+      <GameView key={game.id} game={game} />
     </main>
+  );
+}
+
+function GameView({ game }: { game: Game }) {
+  const names = game.views.map(({ name }) => name);
+  const [name, setName] = useStored(`view-${game.id}`, names[0]!, oneOf(names));
+  return (
+    <>
+      {names.length > 1 && (
+        <nav className="views" aria-label={`${game.name} views`}>
+          {names.map((view) => (
+            <button
+              key={view}
+              type="button"
+              aria-current={view === name ? 'page' : undefined}
+              onClick={() => setName(view)}
+            >
+              {view}
+            </button>
+          ))}
+        </nav>
+      )}
+      {game.views.find((view) => view.name === name)?.screen}
+    </>
+  );
+}
+
+function ThemeSwitch() {
+  const [theme, setTheme] = useTheme();
+  return (
+    <fieldset className="themes">
+      <legend>Theme</legend>
+      {THEMES.map(({ id, name }) => (
+        <label key={id}>
+          <input type="radio" name="theme" checked={theme === id} onChange={() => setTheme(id)} />
+          <span>{name}</span>
+        </label>
+      ))}
+    </fieldset>
   );
 }

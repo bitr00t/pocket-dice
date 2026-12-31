@@ -6,9 +6,10 @@ import type { TableDie } from '../dice/roll';
 interface Props {
   die: TableDie;
   size: number;
+  dimmed: boolean;
 }
 
-export function Die({ die, size }: Props) {
+export function Die({ die, size, dimmed }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const kind = KINDS[die.kind];
 
@@ -27,7 +28,7 @@ export function Die({ die, size }: Props) {
   return (
     <canvas
       ref={canvas}
-      className={die.value === null ? 'die waiting' : 'die'}
+      className={die.value === null || dimmed ? 'die faint' : 'die'}
       style={{ width: size, height: size }}
       aria-hidden="true"
     />

@@ -1,13 +1,23 @@
 # Pocket Dice
 
-A small dice app for tabletop role-playing games and Magic. It installs on
-Android from the browser, runs full screen and works without a connection.
+A small dice app for tabletop role-playing games, board games and Magic. It
+installs on Android from the browser, runs full screen and works without a
+connection.
 
-- **Dice:** d4, d6, d8, d10, d10-0, d12 and d20, up to 30 at once in any mix
-- **Result:** total, plus a subtotal for each kind of die
-- **Percentile rolls:** d10-0 shows 00 to 90. Roll it with a d10 and the total is 1 to 100
-- **Look:** light and dark theme, 3D roll animation (skipped if Android's animations are off)
-- **Memory:** the app remembers your dice and theme on the device
+| Tab | What it does |
+| --- | --- |
+| **General** | Any mix of d4, d6, d8, d10, d10-0, d12 and d20 (up to 30) with a bonus, coin flips, score counter for 2 to 6 players |
+| **D&D** | d20 with advantage, disadvantage and modifier, ability scores (4d6, drop lowest) |
+| **Shadowrun** | Dice pool with hits, glitches and the Rule of Six (5th and 6th edition) |
+| **DSA** | Skill check on three attributes with quality level (5th edition) |
+| **Cthulhu** | Percentile roll with bonus and penalty dice and success level (7th edition) |
+| **Magic** | Life counter for 2 to 6 players, coin flips with Krark's Thumb and "until I lose" |
+
+d10-0 shows 00 to 90. Roll it with a d10 and the total is 1 to 100.
+
+The app has a light and a dark theme and remembers all settings, life totals and
+scores on the device. Counters keep the screen on. The roll animation is skipped
+if Android's animations are off.
 
 ## Install on Android
 
@@ -34,9 +44,11 @@ Every push to `main` is tested and published to GitHub Pages.
 | --- | --- |
 | `src/dice/kinds.ts` | Shape, values and colors of each die |
 | `src/dice/polyhedron.ts` | Finds the faces of a solid from its corners and numbers them |
-| `src/dice/roll.ts` | Random numbers, dice pool and totals |
+| `src/dice/roll.ts` | Random numbers and how dice land on the table |
 | `src/dice/render.ts` | Draws the dice on a 2D canvas, no 3D library needed |
-| `src/components/` | Table and tray |
+| `src/rules/` | What a roll means in each game, free of any interface code |
+| `src/screens/` | One screen for each tab |
+| `src/components/` | Table, tray and form fields |
 
 A roll is decided by `crypto.getRandomValues` with rejection sampling, so every
 face is equally likely. The animation only plays towards that result.

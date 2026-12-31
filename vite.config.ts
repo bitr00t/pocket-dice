@@ -13,7 +13,7 @@ export default defineConfig({
       manifest: {
         name: 'Pocket Dice',
         short_name: 'Dice',
-        description: 'Roll d4, d6, d8, d10, d10-0, d12 and d20, even offline.',
+        description: 'Dice, coins and counters for role-playing games, board games and Magic.',
         lang: 'en',
         display: 'standalone',
         background_color: '#1e1226',
