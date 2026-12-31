@@ -1,18 +1,23 @@
-import type { Vec3 } from './math';
+import { mean, normalize, type Vec3 } from './math';
 import { buildFaces, pairOpposites, type Face, type NumberUp } from './polyhedron';
 
+/** Dice that can be picked from the tray. */
 export const KIND_IDS = ['d4', 'd6', 'd8', 'd10', 'd10-0', 'd12', 'd20'] as const;
 export type KindId = (typeof KIND_IDS)[number];
+/** Everything that can lie on the table, including dice only some rules use. */
+export type DieId = KindId | 'units' | 'coin';
 
 export interface DieKind {
-  id: KindId;
+  id: DieId;
   /** Read out by screen readers. */
   range: string;
   faces: readonly Face[];
-  /** Value of each face, in the same order as `faces`. */
+  /** Value of each face, in the same order as `faces`. Faces beyond that stay blank. */
   values: readonly number[];
   label: (value: number) => string;
   color: string;
+  /** Overrides `color` for faces with these values. */
+  colors?: Readonly<Record<number, string>>;
   ink: string;
   /** Number height and die size, relative to the die's radius. */
   textSize: number;
@@ -20,6 +25,9 @@ export interface DieKind {
   /** How far the resting die leans, so that its sides stay visible. */
   tilt: number;
 }
+
+export const TAILS = 0;
+export const HEADS = 1;
 
 const signs = [-1, 1] as const;
 const phi = (1 + Math.sqrt(5)) / 2;
@@ -69,9 +77,32 @@ const oneTo = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 const shape = (vertices: readonly Vec3[], numberUp: NumberUp = 'corner') =>
   pairOpposites(buildFaces(vertices, numberUp));
 
+/** A flat cylinder: front, back, then the rim. */
+function coin(): Face[] {
+  const points = 32;
+  const half = 0.07;
+  const at = (i: number, z: number): Vec3 => {
+    const angle = (i * 2 * Math.PI) / points;
+    return [Math.cos(angle), Math.sin(angle), z];
+  };
+  const circle = (z: number) => Array.from({ length: points }, (_, i) => at(i, z));
+  const side = (z: number): Face => ({
+    corners: circle(z),
+    center: [0, 0, z],
+    normal: [0, 0, Math.sign(z)],
+    up: [0, 1, 0],
+  });
+  const rim = Array.from({ length: points }, (_, i): Face => {
+    const corners = [at(i, -half), at(i + 1, -half), at(i + 1, half), at(i, half)];
+    const center = mean(corners);
+    return { corners, center, normal: normalize(center), up: [0, 0, 1] };
+  });
+  return [side(half), side(-half), ...rim];
+}
+
 const d10Faces = shape(trapezohedron);
 
-export const KINDS: Record<KindId, DieKind> = {
+export const KINDS: Record<DieId, DieKind> = {
   d4: {
     id: 'd4',
     range: '1 to 4',
@@ -156,5 +187,31 @@ export const KINDS: Record<KindId, DieKind> = {
     textSize: 0.56,
     size: 1.06,
     tilt: 0.1,
+  },
+  // The ones die of a percentile pair, printed 0 to 9.
+  units: {
+    id: 'units',
+    range: '0 to 9',
+    faces: d10Faces,
+    values: Array.from({ length: 10 }, (_, i) => i),
+    label: String,
+    color: '#2f5fd0',
+    ink: '#ffffff',
+    textSize: 0.68,
+    size: 1.04,
+    tilt: 0.12,
+  },
+  coin: {
+    id: 'coin',
+    range: 'heads or tails',
+    faces: coin(),
+    values: [TAILS, HEADS],
+    label: (value) => (value === HEADS ? 'Heads' : 'Tails'),
+    color: '#b8862b',
+    colors: { [HEADS]: '#edb53a', [TAILS]: '#c3c9d4' },
+    ink: '#2b1a05',
+    textSize: 0.62,
+    size: 1,
+    tilt: 0.24,
   },
 };

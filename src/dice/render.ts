@@ -31,7 +31,7 @@ export function drawDie(
 ): boolean {
   const ratio = window.devicePixelRatio || 1;
   const pixels = Math.round(size * ratio);
-  if (canvas.width !== pixels) canvas.width = canvas.height = pixels;
+  if (canvas.width !== pixels || canvas.height !== pixels) canvas.width = canvas.height = pixels;
   const ctx = canvas.getContext('2d');
   if (!ctx) return false;
 
@@ -88,8 +88,9 @@ function drawFaces(
   for (const [i, face] of kind.faces.entries()) {
     const normal = apply(pose, face.normal);
     if (normal[2] <= 0.001) continue;
-    const value = kind.values[i]!;
+    const value = kind.values[i];
     const isTop = value === topValue;
+    const color = (value !== undefined && kind.colors?.[value]) || kind.color;
 
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.beginPath();
@@ -99,12 +100,13 @@ function drawFaces(
     }
     ctx.closePath();
     const light = 0.5 + 0.5 * Math.max(0, dot(normal, LIGHT));
-    ctx.fillStyle = shade(kind.color, isTop ? light + (1.04 - light) * settled : light);
+    ctx.fillStyle = shade(color, isTop ? light + (1.04 - light) * settled : light);
     ctx.fill();
-    ctx.strokeStyle = shade(kind.color, light + 0.16);
+    ctx.strokeStyle = shade(color, light + 0.16);
     ctx.lineWidth = Math.max(1, radius * 0.028);
     ctx.stroke();
 
+    if (value === undefined) continue;
     const fade = isTop ? 1 : 1 - 0.5 * settled;
     drawNumber(ctx, kind, value, face, pose, [cx, cy], radius, ratio, fade * Math.min(1, normal[2] * 3));
   }
